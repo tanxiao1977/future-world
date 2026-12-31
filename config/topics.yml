@@ -1,0 +1,178 @@
+# AI Agent 开发关注词表
+#
+# M4 自学习（bin/learn.mjs）会调整 keywords 与 weight，请勿改动结构。
+# 关键词一律小写；匹配时对标题+摘要做小写化后做子串/分词命中。
+# 不要用英文逗号（行内数组以逗号分隔）。
+
+clusters:
+  - id: framework
+    name: 框架与运行时
+    weight: 1.0
+    # 裸词 agent/agents/智能体：实测中文源与短标题条目几乎不含上面那些多词短语，
+    # 导致它们 kw 恒为 0、结构性落榜（"OpenAI失控Agent还找DeepSeek…"曾以 0.527 分
+    # 差 0.023 落榜）。标题里出现 agent 本身就是强主题信号。
+    #
+    # harness（2026-10-15 补）：harness 指驱动模型的运行脚手架（prompt/记忆/工具/循环），
+    # 是 2026-10 的技术主线之一，但此前不在任何簇里。离线复盘 9 天 6552 条真实条目：
+    # 标题含 harness 的 123 条中有 21 条被 topic 闸门挡下（arXiv《Coupled Harness--Model
+    # Evolution》《Trace-to-Architecture: Capability Bottleneck Diagnosis for Harness
+    # Revision》等），补词后救回 17 条，且**没有任何标题不含 harness 的条目被顺带放行**。
+    # 复数 harnesses 也收：单数词边界匹配不到《MoMHa: Multi-Objective Optimization of
+    # LLM Harnesses》。刻意不收 harnessing——它是常见动词（Harnessing Context…），
+    # 作为主题信号太弱。
+    #
+    # 注意 topic_weight_sum 是**按命中的簇求和**、不是按关键词累加，所以往一个
+    # 已经命中的簇里补词**不会改变 keyword 分**：实测 2026-10-15 池内 25 条含 harness
+    # 的条目，分数变化 0 条、榜单换血 0 条。本词的作用仅在闸门放行，不在排序。
+    keywords: [langgraph, autogen, crewai, "openai agents sdk", "claude agent sdk", dify, n8n, mastra, "pydantic ai", smolagents, agent framework, agent runtime, agno, letta, 智能体框架, "ai agent", "ai agents", "agent sdk", agentkit, "agent platform", "agent builder", "building agents", agent, agents, agentic, harness, harnesses, 智能体]
+
+  - id: protocol
+    name: 协议与互操作
+    weight: 1.2
+    keywords: [mcp, "model context protocol", a2a, "agent2agent", ag-ui, "agent client protocol", "agent protocol", "tool protocol", 互操作]
+
+  - id: context
+    name: 上下文工程
+    weight: 1.0
+    keywords: [context engineering, compaction, "context window", "long-horizon", "long context", memory, "memory layer", retrieval, rag, "knowledge base", "prompt caching", "context caching", caching, 上下文工程, 记忆, 上下文]
+
+  - id: tools
+    name: 工具调用与执行
+    weight: 1.0
+    keywords: ["tool use", "tool calling", "function calling", "code execution", sandbox, "computer use", "browser use", "browser agent", "tool integration", 沙箱]
+
+  - id: planning
+    name: 规划与推理
+    weight: 0.9
+    keywords: [react, "plan and execute", "planning", reflection, "test-time compute", "reasoning model", "chain of thought", "task decomposition", 规划]
+
+  - id: multiagent
+    name: 多智能体
+    weight: 1.1
+    keywords: ["multi-agent", multiagent, orchestration, subagent, swarm, "agent teams", "handoff", "supervisor agent", 多智能体, 多Agent, "agent swarm", 智能体集群]
+
+  - id: evals
+    name: 评测与可观测
+    weight: 1.1
+    keywords: ["agent eval", "agent evaluation", "trajectory", observability, tracing, langsmith, "swe-bench", gaia, "tau-bench", benchmark, benchmarking, evaluation, "telemetry", 评测, 可观测]
+
+  - id: safety
+    name: 安全与护栏
+    weight: 1.0
+    keywords: [guardrail, "prompt injection", sandboxing, "permission model", approval, "least privilege", "agent security", 提示注入, 护栏]
+
+  - id: selfevolve
+    name: 自进化
+    weight: 1.2
+    keywords: ["self-improving", "self-improvement", "self-evolving", "self-evolution", "self-improve", "self-verification", "self-learning", "self-learn", "rl for agents", "memory consolidation", "skill library", "experience replay", "continual learning", "self-reflection", 自进化, 自我进化, 持续学习]
+
+  # ── 商业/创业维度（2026-09-29 新增）──────────────────────
+  # 注意：这两个簇的加入会让"AI 商业化/一人创业"类内容通过 topic 闸门，
+  # 同时也参与关键词打分——即雷达从"Agent 开发"扩展到"Agent 的商业化与创业"。
+  # 关键词刻意选得具体（用 revenue/arr/mrr/ipo 而非泛词 business/money），
+  # 避免把 AI 无关的商业新闻也放进来。
+  - id: commercialization
+    name: AI 商业化
+    weight: 1.0
+    # 成本/计费（2026-10-15 补）：2026-10-14 报告第五节建议把这两个词收进本簇——
+    # 掘金《AI coding 移动端落地，我们算了一笔真实成本账》那类"Agent 单位成本"
+    # 内容，对应 kb/notes/agent-cost-efficiency.md 与 agent-run-cost-forecasting.md。
+    # 离线复盘 9 天 6605 条真实条目：**只补本簇的放行增量为 0、噪声为 0**。
+    # 注意本簇与 gate:anchor 无关：掘金是 anchor 闸门的源，补簇救不了它，
+    # anchor 侧的取舍见文件末尾 anchor 段的说明（成本 被实测否决）。
+    # 刻意不收英文裸词 cost：本簇作用于 gate:topic 的源，实测会放进
+    # 《Beyond Waypoint Regression: Query-Based Cost Learning…》（自动驾驶）
+    # 与《Microsoft Cloud…20% Cost Cuts》这类泛成本内容，违背本簇"不用泛词"的取向。
+    keywords: [revenue, arr, mrr, monetization, monetize, pricing, "go-to-market", ipo, prospectus, valuation, "unit economics", "burn rate", churn, "customer concentration", raises, "funding round", "series a", "series b", "seed round", acquires, "sticker shock", moat, margin, "business model", 商业化, 变现, 营收, 融资, 估值, 上市, 收购, 创业, 成本, 计费]
+
+  - id: solopreneur
+    name: 一人创业 / 独立开发
+    weight: 1.0
+    keywords: ["indie hacker", "indie founder", "indie dev", "solo founder", "solo dev", "solo builder", "one-person", "one-man", bootstrapped, "side project", "side hustle", "build in public", solopreneur, "micro-saas", "launch hn", "show hn", "my saas", "my startup", 独立开发, 独立开发者, 一人公司, 个人创业, 副业, 个人开发者, 超级个体, 单人]
+
+exclude:
+  # 命中即剔除（计入 digest.excluded，供 M4 复盘是否误杀）
+  keywords: [crypto, nft, "trading bot", "ai girlfriend", "ai waifu", casino, gambling, "web3 token", 炒币, 彩票]
+
+  # 无条件排除（看标题+正文）。目前为空——所有正则都归入了下面两类。
+  patterns: []
+
+  # ── 领域类正则：**只作用于标题** ────────────────────────────
+  #
+  # 为什么只看标题：这些词出现在正文里往往只是顺带提及。实测误杀两例——
+  #   VeriFine（正文一句 "driving and robot navigation tasks" 就把它归入机器人）
+  #   Agent Job Boards（正文引用了恰佩克那句 "One Robot can replace two and a half
+  #   workmen."，一条引文就触发了机器人排除）
+  # 领域是论文/文章的主题属性，标题才承载这个信息。
+  patterns_title_only:
+    # 曾误写为 /robotic/，匹配不到 robot/robots，导致多机器人避障论文
+    # （CollisionGAT，摘要首句即 "a team of robots moves"）混进榜首。
+    - "\\brobot(s|ic|ics)?\\b"
+    # swarm 在 agent 语境下是正经术语（如 "a 4-tier swarm (director, three-agent
+    # majority vote)"），只在标题出现时才视为机器人语境
+    - "\\bswarm\\b"
+    - "\\bUAV\\b"
+    - "unmanned aerial"
+    - "wireless network"
+    - "autonomous driving"
+    - "traffic signal"
+    - "sensor network"
+    # 曾写作 "game theor"，匹配不到连字符形式 "Game-Theoretic"——
+    # 实测放过了一篇航空交通轨迹规划论文（Advanced Air Mobility）并排到榜首。
+    - "game[- ]theor"
+    # 航空/交通领域：同样用 "multi-agent" 描述协调问题，但不是 LLM 智能体
+    - "air mobility"
+    - "\\bAAM\\b"
+    - "collision avoidance"
+    - "flight plan"
+    - "air traffic"
+
+  # LLM 语境信号：用于下面的条件排除。刻意只收"确定是 LLM 工作"的词，
+  # 不能把 agent 本身算进来，否则多智能体论文永远豁免、条件排除失效。
+  llm_signals: [llm, "language model", "large language", gpt, claude, gemini, qwen, deepseek, llama, 大模型, "foundation model"]
+
+  # ── 同义消歧类：看标题+正文，但含 LLM 语境则豁免 ──────────────
+  # multi-agent 在 MARL（多机器人强化学习）与 LLM 多智能体语境下是两回事；
+  # 无条件排除会误杀 "Improving LLM Collaboration via Multi-Agent Preference Learning"
+  # 这类真正的 LLM 多智能体论文——它只是用到了 RL 方法。
+  patterns_unless_llm:
+    - "multi-agent reinforcement learning"
+    - "\\bMARL\\b"
+
+
+anchor:
+  # 相关性闸门：条目必须命中至少一个 anchor 词，才被认为是「Agent 方向」内容。
+  # 动机：三个源的查询都是 Agent 化的，但 arXiv 摘要里 "multi-agent" 会出现在
+  # 机器人编队、UAV 部署等语境，仅靠主题簇匹配会放进大量无关论文。
+  #
+  # 2026-09-28 首期报告反馈：以下词被闸门误杀过（都是 Agent 开发核心议题），已补入。
+  #
+  # harness（2026-10-15 补）：上面补的是**主题簇**，只对 gate:topic 的源生效；
+  # anchor 闸门的源（掘金、InfoQ、dev.to、HN、量子位…）完全不看主题簇，
+  # 所以同一天同一主题会被两套闸门分别拦下。实测 9 天里另有 16 条标题含 harness
+  # 的条目栽在 gate:anchor（掘金《Harness Engineering：让模型稳定干活的工程层》
+  # 《一条 Prompt 在 Harness 中经过了谁？》、InfoQ《用 Harness 工程打造 SRE 可控的
+  # 生产环境》、《Cloudflare Uses an AI Harness to Probe and Harden Its WAF》…），
+  # 2026-10-14 报告第五节把这一组标为"最该修"。补入后同样零附带噪声。
+  # "harness" 单独作为 Agent 方向信号是成立的：语料里它要么指 Agent 运行脚手架，
+  # 要么是 DeepSeek Harness 这类产品名；实测未引入 test harness 类的泛软件内容。
+  #
+  # 计费 / cost（2026-10-15 补）：商业簇补了 成本/计费，但**中文"成本"绝不能进这里**。
+  # 本闸门的源里有 geekpark / 虎嗅 / 钛媒体三家用 anchor_scope: [title, summary]，
+  # 中文关键词又是子串匹配，实测 9 天放行 92 条、其中 82 条是"仅摘要命中"的纯噪声
+  # （《外卖小哥的电瓶车，为什么能跑一天？》《银行为啥不肯再降房贷利息了？》
+  # 《预算只有10万，商场怎么做国庆活动》…）。这些与 Agent 毫无关系，会被直接送进候选池。
+  # "计费" 单独放行 1 条、"cost"（英文走词边界，源本身偏 AI）放行 5 条且全部切题
+  # （dev.to《Your AI Cost Metric Improved》、掘金《用 cost-per-success 做模型选型评测》…），
+  # 因此只收这两个，把"成本"留给商业簇。
+  #
+  # 成本类复合词（2026-10-15 补）：既然裸词"成本"进不了 anchor，就只收**具体复合词**。
+  # 实测放行 2 条、噪声 0，其中正包含 2026-10-14 报告点名的那篇
+  # 掘金《AIcoding 移动端落地，我们算了一笔真实成本账》（标题含"成本账"）。
+  #
+  # ⚠ 拼写必须是 [token成本]（无空格）：中文关键词走子串匹配（haystack.includes），
+  # 实测 9 天语料里 [token 成本]（带空格）命中 **0 处**、[token成本] 命中 1 处
+  # （原文写作"Token成本"，经小写化后匹配）。写成带空格的版本等于白写。
+  # 同类词 [算力成本] / [成本优化] / [token单价] 在语料里确实存在，但实测放行增量为 0
+  # （相关条目本来就已过闸），故暂不收，等真的出现漏网条目再加。
+  keywords: [agent, agents, agentic, "multi-agent", multiagent, llm, "language model", mcp, "tool use", "tool-use", autogen, langgraph, crewai, dify, 智能体, 大模型, "tool selection", "tool routing", "code retrieval", "issue localization", self-improving, self-improvement, "self-evolving", "self-evolution", "recursive self", bots, deliberation, a2a, agent2agent, litellm, harness, harnesses, 计费, cost, 成本账, 每任务成本, token成本]

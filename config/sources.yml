@@ -1,0 +1,328 @@
+# 数据源定义
+#
+# M1 启用 3 源：github（工程硬信号）/ hn（社区热度）/ arxiv（学术前沿）
+# M2 追加：anthropic / googleai / openai / jiqizhixin / 36kr / ithome
+# weight 为初始权重，M4 自学习写入 state/weights.json 并覆盖此处。
+
+sources:
+  - id: github
+    name: GitHub 新项目
+    enabled: true
+    weight: 1.0
+    limit: 40
+    # 检索窗口：最近 N 天创建、按 star 降序。
+    # 实测教训：2 天窗口下 40 个席位有 29 个被两个刷仓库的组织占据，其余多为 1-7★ 玩具项目；
+    # 7 天窗口能捞出 1400★/1000★ 级别的真实项目，信噪比高得多。
+    since_days: 7
+    # 质量下限：低于该 star 数的仓库不进候选（真正的"值得看"需要最低关注度）
+    quality_floor:
+      min_stars: 20
+    # 仓库名是任意的（如 dzhng/jevgrep），因此用「仓库名 + 描述」判定相关性
+    anchor_scope: [title, summary]
+    # 约束（实测）：GitHub 搜索 API 每条查询最多 5 个 OR/AND/NOT 运算符，
+    # 即 terms 至多 6 个；且 `in:name,description` 下带引号的多词短语匹配不到结果，
+    # 因此这里的词必须是单词。
+    queries:
+      - label: core
+        terms: [agent, agents, multi-agent, mcp, agentic]
+      - label: frameworks
+        terms: [autogen, langgraph, crewai, dify, mastra]
+
+  - id: hn
+    name: Hacker News
+    enabled: true
+    weight: 1.0
+    limit: 40
+    since_days: 3
+    min_points: 25
+    anchor_scope: [title]
+    queries: ["AI agent", "LLM agent", "agent framework", "MCP model context protocol", "agentic"]
+
+  - id: arxiv
+    name: arXiv 论文
+    enabled: true
+    # 初始权重低于 github/hn：全新预印本没有外部热度证据，作为"重要性信号"弱于
+    # 高星项目或高分讨论。M4 自学习会依据实际采纳率修正这个先验。
+    weight: 0.8
+    limit: 60
+    since_days: 3
+    categories: [cs.AI, cs.CL, cs.MA]
+    # 摘要锚点（实测教训）：用 all:"agent" 会命中多机器人/UAV 编队等非 Agent 开发论文，
+    # 改为要求在摘要中出现 LLM/Agent 语境短语。
+    abstract_anchors: ["LLM agent", agentic, "multi-agent LLM", "tool use", "agent framework", "agent memory", "agentic workflow"]
+    # 闸门用 topic（标题命中主题簇）而非 anchor：
+    # arXiv 的检索式已在摘要层要求 LLM/Agent 语境短语，标题锚点是多余的二次过滤，
+    # 实测误杀了 CUE-Mem、EMIR²、Contract Memory Compiler、FinancialAuditBench 等
+    # 摘要明确讲 agent 的论文（它们的标题只说 memory / benchmark）。
+    # topic 闸门只需确认"论文主旨属于我们的主题"，机器人/MARL 噪声仍被主题簇和排除正则挡住。
+    gate: topic
+    anchor_scope: [title]
+
+  # ── M2 新增（2026-09-28 实测后接入）────────────────────────
+  #
+  # 厂商官方源用 gate: topic（须命中至少一个主题簇），而不是 anchor 闸门：
+  # 它们的标题常不含 "agent"（如 "Introducing MentalHealthBench"），anchor 会误杀；
+  # 但也不能完全免检——实测免检时 "Two years of OpenAI Academy"、"Sam Altman 在联合国发言"
+  # 这类与 Agent 开发无关的公告会白占 5 个席位。
+  - id: anthropic
+    name: Anthropic News
+    enabled: true
+    kind: anthropic
+    weight: 1.3
+    url: https://www.anthropic.com/news
+    limit: 20
+    since_days: 14
+    gate: topic
+
+  - id: openai
+    name: OpenAI News
+    enabled: true
+    kind: rss
+    weight: 1.3
+    url: https://openai.com/news/rss.xml
+    limit: 25
+    since_days: 14
+    gate: topic
+
+  - id: deepmind
+    name: Google DeepMind
+    enabled: true
+    kind: rss
+    weight: 1.2
+    # 用 DeepMind 而非 blog.google/technology/ai：后者实测 10/10 是企业宣传
+    # （"与 Google 共创时尚未来"、"DevFest 回归"），对 Agent 开发零价值。
+    url: https://deepmind.google/blog/rss.xml
+    limit: 40
+    since_days: 30
+    gate: topic
+
+  # 中文科技源：内容混杂（手机、汽车、家居……），必须过闸门。
+  # 实测：机器之心 /rss 已废弃为 HTML 页、36氪 /feed 需跟随重定向才是 RSS、
+  # 量子位 403、InfoQ 451、掘金 feed 质量太差（Flutter/MySQL 类）已放弃。
+  - id: leiphone
+    name: 雷峰网
+    enabled: true
+    kind: rss
+    # 降权：实测 20 条里 5 条沾 AI，但 0 条是 Agent 垂直（都是算力/AI云/影像）。
+    # 保留是因为它偶尔会有 Agent 相关内容，但不应与量子位等权。
+    weight: 0.7
+    url: https://www.leiphone.com/feed
+    limit: 30
+    since_days: 3
+    anchor_scope: [title]
+
+  - id: qbitai
+    name: 量子位
+    enabled: true
+    kind: rss
+    weight: 1.0
+    url: https://www.qbitai.com/feed
+    limit: 30
+    since_days: 5
+    anchor_scope: [title]
+
+  # ── 同类开发者/工程媒体源（2026-09-29 接入）──────────────
+  #
+  # 与 InfoQ 同类：面向工程师与架构师的技术媒体，内容有工程细节而非产业综述。
+  # 这类源对"Agent 开发"的信噪比明显高于综合科技媒体。
+  #
+  # 踩坑记录：infoq.cn 对 curl 默认 UA（curl/8.x）返回 451（Unavailable For Legal
+  # Reasons），一度被误判为整站封禁；实际换成任意自定义 UA 即 200。教训是探测源时
+  # 必须用与生产代码一致的请求头。
+  - id: infoq_cn
+    name: InfoQ 中文
+    enabled: true
+    kind: rss
+    weight: 1.0
+    url: https://www.infoq.cn/feed
+    limit: 30
+    since_days: 5
+    anchor_scope: [title]
+    # 实测：该 feed 的 pubDate 标着 GMT，实际是北京时间(UTC+8)。
+    # 不修正会让全部条目时间晚 8 小时、落在"未来"，新鲜度被 clamp 成满分，
+    # 该源因此拿到系统性优势。
+    timestamp_zone: "+08:00"
+
+  - id: infoq_en
+    name: InfoQ English
+    enabled: true
+    kind: rss
+    weight: 1.0
+    url: https://feed.infoq.com/
+    limit: 30
+    since_days: 7
+    anchor_scope: [title]
+
+  # dev.to 用 agents 垂直标签而非全站 feed：实测全站/ai 标签掺入大量
+  # "CPU 核心数科普""单机备份指南"这类无关内容，agents 标签密度最高。
+  - id: devto
+    name: dev.to (agents)
+    enabled: true
+    # 用官方 API 而非 RSS：实测 RSS 只有 12 条 / 0.4 小时窗口，
+    # API 100 条覆盖 48.4 小时（约 137 倍）。且 API 带互动数，
+    # 使 dev.to 也能被 L3 命中率评估（此前只有 github/hn 有热度指标）。
+    kind: devto
+    weight: 0.8
+    tag: agents
+    per_page: 100
+    pages: 1
+    limit: 100
+    since_days: 3
+    anchor_scope: [title]
+
+  - id: juejin
+    name: 掘金
+    enabled: true
+    # 用官方内容 API 而非 RSS：RSS 20 条 / 2.3 小时（覆盖 9%），
+    # API（sort_type=300 最新流 + cursor 翻页）100 条 / 44 小时（覆盖 100%）。
+    # 注意 sort_type=200 是推荐流，会返回几个月前的标题党内容——
+    # 最初据此判定"API 不可用"是参数用错。
+    kind: juejin
+    weight: 0.8
+    cate_id: "6809637773935378440"   # 人工智能
+    sort_type: 300                   # 300=最新  200=推荐
+    pages: 5
+    limit: 100
+    since_days: 3
+    anchor_scope: [title]
+
+  # ── 中文商业/科技媒体（2026-09-29 接入）────────────────────
+  #
+  # 这三个源都用 anchor_scope: [title, summary] 而非仅标题：
+  # 中文商业媒体常整段描述 Agent 行为却不在标题用"智能体"这个词
+  # （如"AI手机真正要消灭的，是'操作手机'这件事"）。实测放宽到摘要后，
+  # 极客公园 4→18 条、虎嗅 2→10 条、钛媒体 0→3 条。
+  - id: geekpark
+    name: 极客公园
+    enabled: true
+    kind: rss
+    # 全量样本实测：30 条里 20 条 AI 相关（66%），是中文源里密度最高的
+    weight: 1.0
+    url: https://www.geekpark.net/rss
+    limit: 40
+    # 实测时间跨度约 9 天
+    since_days: 10
+    anchor_scope: [title, summary]
+
+  - id: huxiu
+    name: 虎嗅
+    enabled: true
+    kind: rss
+    # 注意：主站 /rss/ 是 404，feed 在独立子域 rss.huxiu.com
+    weight: 0.7
+    url: https://rss.huxiu.com/
+    limit: 60
+    # 60 条只覆盖约 13 小时，高频时效流
+    since_days: 1
+    anchor_scope: [title, summary]
+
+  - id: tmtpost
+    name: 钛媒体
+    enabled: true
+    kind: rss
+    # 全量样本实测密度最低（19 条里仅 3 条过闸门），多为财经/消费内容
+    weight: 0.6
+    url: https://www.tmtpost.com/rss
+    limit: 30
+    since_days: 1
+    anchor_scope: [title, summary]
+
+  # ── AI 商业化 / 一人创业（2026-09-29 接入）─────────────────
+  #
+  # 这五个源都用 gate: topic：它们的内容是商业/产品新闻，标题里通常不含
+  # "agent" 之类的技术锚点（如 "Anthropic's prospectus details losses"），
+  # anchor 闸门会全数拦下。改为"标题命中任一主题簇"即放行，
+  # 由上面新增的 commercialization / solopreneur 两个簇承担相关性判断。
+  - id: techcrunch
+    name: TechCrunch
+    enabled: true
+    kind: rss
+    weight: 1.0
+    url: https://techcrunch.com/feed/
+    limit: 40
+    since_days: 2
+    gate: topic
+
+  - id: theinformation
+    name: The Information
+    enabled: true
+    kind: rss
+    # 付费媒体，feed 只给标题与导语，正文拿不到——但对"商业动向"足够
+    weight: 1.0
+    url: https://www.theinformation.com/feed
+    limit: 40
+    since_days: 3
+    gate: topic
+
+  - id: theneuron
+    name: The Neuron
+    enabled: true
+    kind: rss
+    weight: 0.8
+    url: https://www.theneuron.ai/feed
+    limit: 30
+    since_days: 2
+    gate: topic
+
+  - id: lenny
+    name: Lenny's Newsletter
+    enabled: true
+    kind: rss
+    # 产品/增长视角，偏长文与访谈
+    weight: 0.8
+    url: https://www.lennysnewsletter.com/feed
+    limit: 30
+    since_days: 14
+    gate: topic
+
+  - id: saastr
+    name: SaaStr
+    enabled: true
+    kind: rss
+    # 全量实测通过率最高（4/6 = 67%），内容直接对口 AI 商业化
+    weight: 0.9
+    url: https://www.saastr.com/feed/
+    limit: 30
+    since_days: 30
+    gate: topic
+
+  - id: trendsvc
+    name: Trends.vc
+    enabled: true
+    kind: rss
+    # 含独立创始人案例（"How Did an Indie Founder Reach $17,000/m"），
+    # 是"一人创业"方向少有的可用来源。发布频率低（10 条覆盖约 29 天）。
+    weight: 0.8
+    url: https://trends.vc/feed/
+    limit: 30
+    since_days: 45
+    gate: topic
+
+  - id: woshipm
+    name: 人人都是产品经理
+    enabled: true
+    kind: rss
+    # 中文产品/商业化视角，补齐中文侧的商业内容
+    weight: 0.7
+    url: https://www.woshipm.com/feed
+    limit: 20
+    since_days: 3
+    gate: topic
+
+  # 已实测淘汰：
+  #   IT之家   —— 最新 30 条全是手机/汽车/家电/游戏，Agent 相关内容为 0，闸门 100% 拒绝，
+  #                保留它只是让"源数量"好看而没有实际贡献。
+  #   机器之心 —— /rss 已废弃为 HTML，首页是 JS 空壳（3.3KB），无可用 feed。
+  #   （掘金已接入，见上。此前基于 8 条样本判其无关，扩到 20 条后发现 Agent 相关占 6/20，
+  #     判断有误已更正。教训：8 条的样本不足以判断一个源的内容分布。）
+  #   36氪     —— /feed 间歇性返回反爬壳页（curl 与 fetch 都复现过），
+  #                一个大部分时候返回垃圾的源比没有更糟：它制造虚假的覆盖率。
+  #   InfoQ 451 / 开源中国 403 / HuggingFace 不可达 / RSSHub 不可达。
+  #   博客园 —— /rss 返回 0 条；少数派 —— 消费数码为主，Agent 密度低；
+  #   lobste.rs/t/ai.rss —— AI 标签偏通用 ML 评论（"GPU Glossary""Goodbye Google"），
+  #                         Agent 垂直密度低，已评估不接入。
+  #   Product Hunt —— feed 有效但 35 条里 0 条过闸门（标题只有产品名+一句 tagline），
+  #                   且 feed 不含点赞/热度数据，无法判断哪个发布值得看。
+  #   Indie Hackers / 创业邦 / a16z / Ben's Bites / Starter Story —— 无可用 feed（404）。
+  #   Reddit r/SaaS、r/indiehackers —— 本机网络不可达（000）。
+  #   The Bootstrapped Founder —— feed 有效但最新文章是 2026-04-03，已停更 5 个月。

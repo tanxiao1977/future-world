@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>海外 AI 开发机会与 Agent 能力地图 · 实操指南</title>
+<meta name="description" content="面向 Python / 前端 / Agent 开发者的出海接单、跨境电商 AI 自动化与 Agent 技能路线图" />
+<style>
+  :root {
+    --bg: #faf8f5;
+    --panel: #ffffff;
+    --ink: #1b1a18;
+    --ink-2: #514c46;
+    --ink-3: #8b847c;
+    --line: #e9e3da;
+    --line-2: #f1ece5;
+    --accent: #b4460f;
+    --accent-2: #d97706;
+    --accent-soft: #fdf1e7;
+    --code-bg: #f4f0e9;
+    --shadow: 0 1px 2px rgba(27,26,24,.04), 0 8px 24px -12px rgba(27,26,24,.12);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #131313;
+    --panel: #1b1b1b;
+    --ink: #ecebe8;
+    --ink-2: #b3ada5;
+    --ink-3: #857f77;
+    --line: #2c2a28;
+    --line-2: #242220;
+    --accent: #f0824a;
+    --accent-2: #fbbf24;
+    --accent-soft: #2a1e16;
+    --code-bg: #232120;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- progress ---------- */
+  .progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px;
+    background: transparent; z-index: 100;
+  }
+  .progress i {
+    display: block; height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .1s linear;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    padding: 92px 32px 56px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .eyebrow::before {
+    content: ""; width: 26px; height: 1px; background: var(--accent);
+    display: inline-block;
+  }
+  h1 {
+    font-size: clamp(30px, 4.4vw, 48px);
+    line-height: 1.22;
+    letter-spacing: -.02em;
+    margin: 0 0 20px;
+    font-weight: 800;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(180deg, transparent 62%, var(--accent-soft) 62%);
+    padding: 0 4px;
+  }
+  .lede {
+    font-size: 18px; color: var(--ink-2); max-width: 720px; margin: 0 0 32px;
+  }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--ink-3);
+  }
+  .meta span {
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 13px; background: var(--panel);
+  }
+
+  /* ---------- layout ---------- */
+  .layout {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px 100px;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .toc {
+    position: sticky; top: 40px;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    padding-right: 8px;
+    font-size: 13.5px;
+    border-left: 1px solid var(--line);
+    padding-left: 18px;
+  }
+  .toc::-webkit-scrollbar { width: 4px; }
+  .toc::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  .toc .group {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-3); font-weight: 700;
+    margin: 22px 0 8px;
+  }
+  .toc .group:first-child { margin-top: 4px; }
+  .toc a {
+    display: block; color: var(--ink-2); text-decoration: none;
+    padding: 4px 0 4px 10px; margin-left: -19px;
+    border-left: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+  }
+  .toc a:hover { color: var(--accent); }
+  .toc a.active {
+    color: var(--accent); border-left-color: var(--accent); font-weight: 600;
+  }
+
+  main { min-width: 0; }
+
+  /* ---------- sections ---------- */
+  .part {
+    margin: 72px 0 28px;
+    padding-top: 26px;
+    border-top: 2px solid var(--ink);
+    display: flex; align-items: baseline; gap: 14px;
+  }
+  .part:first-child { margin-top: 0; }
+  .part .no {
+    font-size: 13px; font-weight: 800; letter-spacing: .1em;
+    color: var(--accent); white-space: nowrap;
+  }
+  .part h2 { font-size: 15px; margin: 0; letter-spacing: .02em; color: var(--ink-2); font-weight: 600; }
+
+  section { margin: 44px 0; scroll-margin-top: 90px; }
+  h3 {
+    font-size: 23px; line-height: 1.4; margin: 0 0 16px;
+    letter-spacing: -.01em; font-weight: 750;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  h3 .num {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 2px 7px; flex: none; letter-spacing: .04em;
+  }
+  h4 {
+    font-size: 17px; margin: 30px 0 10px; font-weight: 700;
+    color: var(--ink);
+  }
+  p { margin: 0 0 14px; }
+  strong { font-weight: 700; }
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  a:hover { border-bottom-color: var(--accent); }
+  ul, ol { margin: 0 0 16px; padding-left: 0; list-style: none; }
+  li { position: relative; padding-left: 22px; margin: 7px 0; }
+  li::before {
+    content: ""; position: absolute; left: 4px; top: .78em;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent); opacity: .55;
+  }
+  ol { counter-reset: n; }
+  ol > li::before {
+    counter-increment: n; content: counter(n);
+    width: auto; height: auto; background: none; border-radius: 0;
+    color: var(--accent); font-weight: 700; font-size: 12px;
+    left: 0; top: .35em;
+  }
+
+  /* ---------- callout ---------- */
+  .callout {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    background: var(--panel);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 18px 22px;
+    margin: 24px 0;
+    font-size: 15.5px;
+    color: var(--ink-2);
+  }
+  .callout .tag {
+    display: block;
+    font-size: 11px; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .callout.warn { border-left-color: #b91c1c; }
+  .callout.warn .tag { color: #b91c1c; }
+  [data-theme="dark"] .callout.warn { border-left-color: #f87171; }
+  [data-theme="dark"] .callout.warn .tag { color: #f87171; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* ---------- table ---------- */
+  .tw { overflow-x: auto; margin: 20px 0 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 520px; }
+  th {
+    text-align: left; font-weight: 700; font-size: 12px;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 13px 16px; background: var(--line-2);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  td { padding: 13px 16px; border-bottom: 1px solid var(--line-2); vertical-align: top; line-height: 1.6; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--accent-soft); }
+  td:first-child { color: var(--ink); font-weight: 600; }
+
+  /* ---------- code / diagram ---------- */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.75;
+    margin: 20px 0;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    color: var(--ink-2);
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: .88em;
+    color: var(--accent);
+  }
+  pre code { background: none; border: none; padding: 0; color: inherit; font-size: 1em; }
+
+  /* ---------- cards ---------- */
+  .cards { display: grid; gap: 14px; margin: 22px 0; }
+  .cards.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .card h5 { margin: 0 0 8px; font-size: 15.5px; font-weight: 700; }
+  .card p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+  .card .k { font-size: 12px; color: var(--ink-3); letter-spacing: .04em; margin-top: 10px; }
+
+  /* ---------- steps ---------- */
+  .steps { margin: 26px 0; }
+  .step {
+    display: grid; grid-template-columns: 34px minmax(0,1fr);
+    gap: 16px; padding: 16px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .step:last-child { border-bottom: none; }
+  .step .idx {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 800;
+    border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .step h5 { margin: 3px 0 6px; font-size: 15.5px; }
+  .step p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+
+  /* ---------- chips ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 22px; }
+  .chip {
+    font-size: 12.5px; padding: 5px 11px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--line);
+    color: var(--ink-2); font-family: ui-monospace, Menlo, monospace;
+  }
+  .chip.hot { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* ---------- footer ---------- */
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 80px; padding: 34px 0 60px;
+    font-size: 13.5px; color: var(--ink-3);
+  }
+
+  /* ---------- controls ---------- */
+  .controls {
+    position: fixed; right: 22px; bottom: 22px; z-index: 90;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .controls button {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--panel);
+    color: var(--ink-2); cursor: pointer; font-size: 17px;
+    box-shadow: var(--shadow);
+    display: grid; place-items: center;
+    transition: transform .15s, color .15s, border-color .15s;
+  }
+  .controls button:hover { transform: translateY(-2px); color: var(--accent); border-color: var(--accent); }
+  .controls .up { opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .controls .up.show { opacity: 1; pointer-events: auto; }
+
+  /* ---------- mobile ---------- */
+  @media (max-width: 640px) {
+    table { min-width: 420px; }
+    th { white-space: normal; }
+    .hero { padding: 56px 18px 34px; }
+    h1 { font-size: 28px; }
+    h3 { font-size: 19px; }
+    body { font-size: 15.5px; }
+    pre { font-size: 12.5px; padding: 14px 16px; }
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 22px 80px; }
+    .toc {
+      position: static; max-height: none; border-left: none;
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px 20px; margin-bottom: 40px; background: var(--panel);
+    }
+    .hero { padding: 64px 22px 40px; }
+    .lede { font-size: 16.5px; }
+    h3 { font-size: 20px; }
+  }
+
+  /* ---------- print ---------- */
+  @media print {
+    :root { --bg:#fff; --panel:#fff; --ink:#000; --ink-2:#333; --ink-3:#666; --line:#ccc; --line-2:#eee; --accent:#8a3400; --accent-soft:#f7f7f7; --code-bg:#f5f5f5; }
+    .toc, .controls, .progress { display: none !important; }
+    .layout { display: block; max-width: none; padding: 0; }
+    .hero { padding: 0 0 24px; }
+    body { font-size: 11.5pt; line-height: 1.65; }
+    section, .callout, .tw, .card, pre { page-break-inside: avoid; }
+    .part { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    a { color: #000; border-bottom: none; overflow-wrap: anywhere; }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; color: #666; word-break: break-all; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><i id="bar"></i></div>
+
+<header class="hero">
+  <div class="eyebrow">Field Guide · 2026</div>
+  <h1>海外 AI 开发机会与<br /><em>Agent 能力地图</em></h1>
+  <p class="lede">
+    一份给 Python / 前端 / Agent 开发者的实操指南：从怎么找到海外需求，到跨境电商这个最容易变现的切口，
+    再到把 Agent 做扎实所需要的完整技能栈。
+  </p>
+  <div class="meta">
+    <span>四条赛道 · 平台清单</span>
+    <span>中文友好渠道</span>
+    <span>跨境电商 AI 自动化</span>
+    <span>Agent 七层技能图</span>
+    <span>90 天行动路线</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="toc" id="toc">
+    <div class="group">导言</div>
+    <a href="#intro">三条主线</a>
+
+    <div class="group">第一部分 · 机会</div>
+    <a href="#s1">01 四条赛道</a>
+    <a href="#s2">02 远程全职</a>
+    <a href="#s3">03 自由职业平台</a>
+    <a href="#s4">04 AI 训练专家岗</a>
+    <a href="#s5">05 中文友好渠道</a>
+
+    <div class="group">第二部分 · 切入点</div>
+    <a href="#s6">06 客户分层</a>
+    <a href="#s7">07 七个真实痛点</a>
+    <a href="#s8">08 两个可演示资产</a>
+    <a href="#s9">09 破冰与获客</a>
+    <a href="#s10">10 定价与产品化</a>
+    <a href="#s11">11 90 天计划</a>
+    <a href="#s12">12 避坑清单</a>
+
+    <div class="group">第三部分 · 能力</div>
+    <a href="#s13">13 七层能力图</a>
+    <a href="#s14">14 逐层拆解</a>
+    <a href="#s15">15 技术栈速查</a>
+    <a href="#s16">16 学习路径</a>
+    <a href="#s17">17 电商场景优先级</a>
+    <a href="#s18">18 必读资源</a>
+    <a href="#s19">19 七个坑</a>
+
+    <div class="group">第四部分 · 行动</div>
+    <a href="#s20">20 行动清单</a>
+  </aside>
+
+  <main>
+
+    <!-- ============ INTRO ============ -->
+    <section id="intro">
+      <h3><span class="num">00</span>三条主线</h3>
+      <p>这份文档回答三个连在一起的问题，顺序不要颠倒：</p>
+      <div class="cards two">
+        <div class="card">
+          <h5>① 机会在哪</h5>
+          <p>海外 AI 开发的机会分为四条赛道，难度、收入、可复制性完全不同。先看清地图，再选路径。</p>
+          <div class="k">关键词：平台清单 / 中文友好度</div>
+        </div>
+        <div class="card">
+          <h5>② 从哪切入</h5>
+          <p>跨境电商与出海生态，是中文沟通为主、美元结算、AI 需求最旺盛的切口，决策链条也最短。</p>
+          <div class="k">关键词：痛点 / 演示资产 / 破冰</div>
+        </div>
+        <div class="card">
+          <h5>③ 拿什么交付</h5>
+          <p>Agent 开发的分水岭不是框架，而是上下文工程、评测、工程可靠性。这三样决定你能不能收费。</p>
+          <div class="k">关键词：七层能力 / 学习路径</div>
+        </div>
+      </div>
+      <div class="callout">
+        <span class="tag">核心判断</span>
+        <p>框架一周就能学会，真正决定你收入的是三件事：<strong>上下文工程（Context Engineering）、评测（Evals）、工程可靠性</strong>。同时，客户从不为基础付费，只为结果付费——领域知识比框架知识值钱十倍。</p>
+      </div>
+    </section>
+
+    <!-- ============ PART 1 ============ -->
+    <div class="part">
+      <span class="no">PART 01</span>
+      <h2>机会地图：四条赛道与平台清单</h2>
+    </div>
+
+    <section id="s1">
+      <h3><span class="num">01</span>先分清四条赛道</h3>
+      <p>不要一上来就盯"接单平台"，那是最卷的一条。四条赛道的收入结构和上手难度差异极大：</p>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>赛道</th><th>本质</th><th>收入区间</th><th>上手难度</th><th>推荐度</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>A · 远程全职</td><td>给海外公司当长期远程工程师 / contractor</td><td>$3k–12k / 月</td><td>中（要面试 + 英文）</td><td>⭐⭐⭐⭐</td></tr>
+            <tr><td>B · 自由职业</td><td>Upwork 类平台按项目接单</td><td>$30–150 / h</td><td>低，但极其卷</td><td>⭐⭐⭐</td></tr>
+            <tr><td>C · AI 训练专家岗</td><td>给实验室写代码轨迹、评测模型</td><td>$20–200 / h</td><td>低（有测试门槛）</td><td>⭐⭐⭐⭐ 现金流好</td></tr>
+            <tr><td>D · AI 自动化交付</td><td>给海外中小企业做 AI 落地</td><td>$2k–15k / 单</td><td>高（要销售能力）</td><td>⭐⭐⭐⭐⭐ 天花板最高</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>对个人开发者最优的路径是 D 类为轴</strong>，用 C 类补现金流，A 类作为 6 个月后的目标，B 类只作为补充渠道。</p>
+    </section>
+
+    <section id="s2">
+      <h3><span class="num">02</span>远程全职 / 长期外包</h3>
+      <h4>通用远程招聘板</h4>
+      <ul>
+        <li><a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a> · <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a> · <a href="https://remotive.com" target="_blank" rel="noopener">Remotive</a> · <a href="https://himalayas.app" target="_blank" rel="noopener">Himalayas</a> · <a href="https://nodesk.co" target="_blank" rel="noopener">NoDesk</a> · <a href="https://justremote.co" target="_blank" rel="noopener">JustRemote</a></li>
+        <li><a href="https://wellfound.com" target="_blank" rel="noopener">Wellfound（原 AngelList Talent）</a>：创业公司密集，AI 岗最多</li>
+        <li><a href="https://www.workatastartup.com" target="_blank" rel="noopener">YC Work at a Startup</a>：YC 系公司直招，AI infra 岗很多</li>
+        <li><a href="https://news.ycombinator.com/jobs" target="_blank" rel="noopener">Hacker News “Who is hiring”</a>：每月 1 号开新帖，AI 初创的远程岗位常直接留邮箱</li>
+        <li><a href="https://ai-jobs.net" target="_blank" rel="noopener">AI Jobs</a> · <a href="https://agenticcareers.co" target="_blank" rel="noopener">AgenticCareers</a>：AI / Agent 垂直岗</li>
+      </ul>
+      <h4>中介与人才平台（对人在国内最实际）</h4>
+      <ul>
+        <li><a href="https://www.turing.com" target="_blank" rel="noopener">Turing</a>：亚洲开发者给美国公司做长期远程，按小时结算，最成熟的通道之一</li>
+        <li><a href="https://www.andela.com" target="_blank" rel="noopener">Andela</a> · <a href="https://arc.dev" target="_blank" rel="noopener">Arc.dev</a> · <a href="https://gun.io" target="_blank" rel="noopener">Gun.io</a> · <a href="https://lemon.io" target="_blank" rel="noopener">Lemon.io</a></li>
+        <li><a href="https://www.deel.com" target="_blank" rel="noopener">Deel</a> · <a href="https://remote.com" target="_blank" rel="noopener">Remote.com</a>：海外公司发 contractor 合同的标准管道，有合规合同和打款</li>
+      </ul>
+      <div class="callout">
+        <span class="tag">岗位关键词</span>
+        <p>LLM Engineer · AI Engineer · RAG · Agent · Applied AI · <strong>Forward Deployed Engineer</strong>（大量招"能直接对接客户做 AI 落地"的人，非常适合独立开发者）</p>
+      </div>
+    </section>
+
+    <section id="s3">
+      <h3><span class="num">03</span>自由职业接单平台</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>平台</th><th>特点</th><th>抽成</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://www.upwork.com" target="_blank" rel="noopener">Upwork</a></td><td>体量最大，LLM / RAG / Automation 类目需求真实且多</td><td>约 10%（阶梯）</td></tr>
+            <tr><td><a href="https://www.fiverr.com" target="_blank" rel="noopener">Fiverr</a></td><td>打包成产品卖，适合标准化服务</td><td>20%</td></tr>
+            <tr><td><a href="https://www.braintrust.dev" target="_blank" rel="noopener">Braintrust</a></td><td>社区治理，客户质量偏高</td><td>0%</td></tr>
+            <tr><td><a href="https://www.toptal.com" target="_blank" rel="noopener">Toptal</a></td><td>审核极严（通过率约 3%），单价最高</td><td>不公开</td></tr>
+            <tr><td><a href="https://contra.com" target="_blank" rel="noopener">Contra</a></td><td>无抽成，偏设计 / 产品</td><td>0%</td></tr>
+            <tr><td><a href="https://www.a.team" target="_blank" rel="noopener">A.Team</a> · <a href="https://gigster.com" target="_blank" rel="noopener">Gigster</a></td><td>团队制接单，大项目</td><td>—</td></tr>
+            <tr><td><a href="https://www.malt.com" target="_blank" rel="noopener">Malt</a></td><td>欧洲（法 / 德）市场</td><td>—</td></tr>
+            <tr><td><a href="https://www.codementor.io" target="_blank" rel="noopener">Codementor</a></td><td>按小时答疑 / 陪跑，冷启动快</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>在 Upwork 上值得死磕的搜索词</h4>
+      <div class="chips">
+        <span class="chip hot">n8n</span>
+        <span class="chip hot">AI agent</span>
+        <span class="chip hot">RAG</span>
+        <span class="chip">OpenAI API</span>
+        <span class="chip">LangChain</span>
+        <span class="chip">pgvector</span>
+        <span class="chip">fine-tuning / LoRA</span>
+        <span class="chip">MCP</span>
+        <span class="chip">Whisper</span>
+        <span class="chip">OCR + LLM</span>
+        <span class="chip">AI evals</span>
+        <span class="chip">vLLM</span>
+      </div>
+      <div class="callout warn">
+        <span class="tag">现实提醒</span>
+        <p>Upwork 冷启动前 10 单很难（要拼投标速度和评价），中国大陆账号还存在身份验证与风控问题。<strong>把它当补充渠道，别当主渠道。</strong></p>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h3><span class="num">04</span>AI 训练 / 评测专家岗</h3>
+      <p>AI 实验室正在大量雇<strong>会写代码的人</strong>去写 SWE 轨迹、审模型输出、做 evals，时薪比普通外包高，且完全远程：</p>
+      <ul>
+        <li><a href="https://work.mercor.com" target="_blank" rel="noopener">Mercor</a>：AI 实验室的"专家人才市场"，按面试定级，头部岗位时薪可到 $100–200</li>
+        <li><a href="https://www.micro1.ai" target="_blank" rel="noopener">Micro1</a> · <a href="https://joinhandshake.com" target="_blank" rel="noopener">Handshake AI</a> · <a href="https://snorkel.ai" target="_blank" rel="noopener">Snorkel AI</a> 专家网络</li>
+        <li><a href="https://www.surgehq.ai" target="_blank" rel="noopener">Surge AI</a> · <a href="https://outlier.ai" target="_blank" rel="noopener">Scale AI / Outlier</a> · <a href="https://www.remotasks.com" target="_blank" rel="noopener">Remotasks</a> · <a href="https://www.dataannotation.tech" target="_blank" rel="noopener">DataAnnotation</a> · <a href="https://www.alignerr.com" target="_blank" rel="noopener">Alignerr（Labelbox）</a> · <a href="https://www.invisible.co" target="_blank" rel="noopener">Invisible</a> · <a href="https://toloka.ai" target="_blank" rel="noopener">Toloka</a> · <a href="https://www.appen.com" target="_blank" rel="noopener">Appen</a></li>
+      </ul>
+      <div class="callout warn">
+        <span class="tag">必读</span>
+        <p>这类平台的<strong>可用国家名单变动频繁</strong>，不少岗位要求美国 / 欧洲税务身份（W-9 / W-8BEN），中国大陆地址经常不在支持列表里。报名前务必先确认 Eligibility，别做无用功。</p>
+      </div>
+    </section>
+
+    <section id="s5">
+      <h3><span class="num">05</span>中文友好渠道：英文不好也能接的海外单</h3>
+      <p>英语是"分层门槛"而不是硬门槛。海外接单绝大多数沟通是异步文字，AI 可以抹平。真正要避开的是需要视频面试和高频口语的渠道。</p>
+
+      <h4>第一层 · 中文环境 + 海外雇主</h4>
+      <div class="tw">
+        <table>
+          <thead><tr><th>平台</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://eleduck.com" target="_blank" rel="noopener">电鸭社区 eleduck</a></td><td>国内远程从业者聚集地，大量海外远程岗和出海团队直招（Web3 / AI / 全栈），沟通和面试经常全程中文</td></tr>
+            <tr><td><a href="https://remotejobscn.com" target="_blank" rel="noopener">RemoteJobsCN</a></td><td>中文远程岗位雷达，聚合 15 个数据源，带「中国友好 / 中国候选人可投」标记，可直接筛掉不招中国人的岗位</td></tr>
+            <tr><td><a href="https://www.proginn.com" target="_blank" rel="noopener">程序员客栈</a></td><td>国内老牌技术远程平台，有跨境项目，平台担保结算，AI / RAG / 多模态岗位常年在更</td></tr>
+            <tr><td><a href="https://global.v2ex.co/?tab=jobs" target="_blank" rel="noopener">V2EX 酷工作</a></td><td>个人老板和远程创业团队无中介直招，招聘方常是华人，AI 岗高频</td></tr>
+            <tr><td><a href="http://w2solo.com" target="_blank" rel="noopener">w2solo</a> / 脉脉（搜「远程」）/ 即刻</td><td>独立开发者与远程圈子，私单稳定性高于平台</td></tr>
+            <tr><td>LibNomad / <a href="https://yuancheng.work" target="_blank" rel="noopener">远程 Work</a></td><td>远程岗位聚合站，中文界面</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Web3 / 加密行业（中文友好度最高的美元来源）</h4>
+      <p>大量交易所与 DeFi 团队华人比例高，招聘直接中文沟通、USD 计价。渠道：<strong>DeJob（Telegram 频道）</strong>、Bossjob Web3 板块、电鸭的 Web3 分类。</p>
+      <div class="callout warn">
+        <span class="tag">风险提示</span>
+        <p>该行业跑路、欠薪、合规问题都有大量真实案例。务必<strong>走合同 + 分期付款</strong>，不要裸奔。</p>
+      </div>
+
+      <h4>第二层 · 华语市场（港澳台 + 海外华人）</h4>
+      <ul>
+        <li><a href="https://freehunter.hk" target="_blank" rel="noopener">Freehunter</a>：香港最大 Freelance 平台，客户为香港中小企业，中文 / 粤语沟通，港币结算</li>
+        <li><a href="https://www.tasker.com.tw" target="_blank" rel="noopener">Tasker 出任務</a>、104 外包網、518 外包網：台湾主流接案平台，繁体中文沟通</li>
+        <li>一亩三分地（1Point3Acres）：北美华人论坛，有接活 / 外包板块</li>
+        <li>小红书、微信海外华人群、Discord 中文频道：海外华人创业者的需求集中地</li>
+      </ul>
+      <p><em>提醒：港台平台注册通常需要当地手机号或银行账户收款，先确认你怎么收钱再投入时间。</em></p>
+
+      <h4>第三层 · 把「中文」变成卖点</h4>
+      <p>在国际平台上，不要卖"通用 AI 开发"，要卖<strong>只有中文母语者能做的事</strong>：</p>
+      <div class="cards two">
+        <div class="card">
+          <h5>可上架的服务</h5>
+          <p>中文 RAG 知识库搭建 · 微信 / 小红书 / 抖音生态 AI 集成 · 中文语音转写与摘要 · 中文语料清洗与数据集构建 · 面向中文用户的 AI 客服 · 中英双向本地化</p>
+        </div>
+        <div class="card">
+          <h5>沟通策略</h5>
+          <p>只投标纯文字异步的小项目，首次沟通直接说明：I'm based in China, fully async and text-based communication works best for me. 用 AI 写提案，先攒 3 个五星评价。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PART 2 ============ -->
+    <div class="part">
+      <span class="no">PART 02</span>
+      <h2>切入点：跨境电商与出海生态的 AI 自动化</h2>
+    </div>
+
+    <section id="s6">
+      <h3><span class="num">06</span>先认清客户：谁付钱、为什么付钱</h3>
+      <p>跨境卖家的共同特征：<strong>决策快、只看结果、不懂也不想懂技术</strong>。所以话术永远是"能帮你省多少时间 / 多赚多少钱"，而不是"我用了什么架构"。</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>客户类型</th><th>数量</th><th>付费能力</th><th>好切入吗</th></tr></thead>
+          <tbody>
+            <tr><td>中小亚马逊 / TikTok Shop 卖家</td><td>极多</td><td>¥500–5000 / 月</td><td>⭐⭐⭐⭐⭐ 决策快，破冰首选</td></tr>
+            <tr><td>独立站 DTC 品牌</td><td>中</td><td>¥2000–10000 / 月</td><td>⭐⭐⭐⭐ 预算高但要案例</td></tr>
+            <tr><td>跨境代运营 / ERP 服务商</td><td>少但集中</td><td>¥1万–10万 / 项目</td><td>⭐⭐⭐⭐⭐ 白标合作，量最大</td></tr>
+            <tr><td>出海 SaaS 公司</td><td>少</td><td>高</td><td>⭐⭐⭐ 要求高，后期做</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>策略：用「中小卖家」破冰，用「服务商白标」放大。</strong></p>
+    </section>
+
+    <section id="s7">
+      <h3><span class="num">07</span>七个真实痛点，按变现难度排序</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>方向</th><th>具体做什么</th><th>客单价</th><th>变现难度</th></tr></thead>
+          <tbody>
+            <tr><td>1 · 竞品评论洞察</td><td>抓竞品数千条评论 → LLM 聚类出痛点、未满足需求、卖点建议</td><td>¥300–1500 / 份</td><td>⭐ 最容易</td></tr>
+            <tr><td>2 · 多语言 Listing 生成</td><td>中文产品信息 → 各站点本地化标题 / 五点 / 描述 / 关键词</td><td>¥500–2000 / 月</td><td>⭐⭐ 高频复购</td></tr>
+            <tr><td>3 · 独立站客服机器人</td><td>RAG 知识库 + WhatsApp / Messenger / Shopify Inbox 自动回复</td><td>¥300–1500 / 月</td><td>⭐⭐ 稳定月费</td></tr>
+            <tr><td>4 · 广告诊断</td><td>Amazon Ads / Meta 数据 → ACOS 诊断、否定词挖掘、素材批量生成</td><td>¥2000–5000 / 项目</td><td>⭐⭐⭐</td></tr>
+            <tr><td>5 · 利润核算 / 对账</td><td>多平台订单 + 物流 + 广告费 → 真实利润报表</td><td>¥5000–20000</td><td>⭐⭐⭐⭐ 客单高、周期长</td></tr>
+            <tr><td>6 · 达人营销自动化</td><td>TikTok / IG 达人挖掘 + 个性化邀约序列 + 效果追踪</td><td>¥3000+</td><td>⭐⭐⭐⭐ 需要资源</td></tr>
+            <tr><td>7 · 合规文档生成</td><td>CE / FCC / CPC、VAT、报关文件自动化</td><td>高</td><td>⭐⭐⭐⭐ 门槛高</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="tag">建议</span>
+        <p>先做 <strong>1 + 2 的组合</strong>：竞品洞察是"钩子"（免费送、建立信任），Listing 生成是"复购"（每月都要用）。</p>
+      </div>
+    </section>
+
+    <section id="s8">
+      <h3><span class="num">08</span>第一步不是找客户，是造两个演示资产</h3>
+      <p>没有 demo，你是在跟客户空谈；有 demo，你是在给客户看结果。</p>
+
+      <h4>资产 A · 竞品评论洞察工具（主打）</h4>
+      <pre>输入：ASIN / 竞品链接（或直接粘贴评论）
+处理：评论清洗 → 向量聚类 → LLM 归纳主题 → 频次 / 情感统计
+输出：
+  · Top 10 痛点（带原文引用 + 出现频次）
+  · 未被满足的需求（买家想要但没人做好的）
+  · 竞品的致命弱点（可以拿来打的点）
+  · 我的 Listing 卖点建议
+  · 可分享链接 + PDF 导出</pre>
+      <div class="tw">
+        <table>
+          <thead><tr><th>层</th><th>选型</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>后端</td><td>FastAPI + Postgres + pgvector</td><td>够用，别上重型向量数据库</td></tr>
+            <tr><td>LLM 层</td><td>Claude / GPT + 结构化输出（JSON Schema）</td><td>结果稳定的关键</td></tr>
+            <tr><td>前端</td><td>Next.js + React</td><td>界面做得好是你的差异化</td></tr>
+            <tr><td>部署</td><td>Vercel + Railway / Fly.io</td><td>有在线 demo 才能让客户自助试用</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <span class="tag">合规红线</span>
+        <p>✅ 优先使用 <strong>Amazon SP-API</strong>（官方，卖家授权）或第三方 API（Rainforest / Apify / Keepa）。<br />
+        ⚠️ 自己写爬虫有法律与封号风险，卖给客户的工具里数据来源必须写清楚。<br />
+        ❌ 绝对不要做"AI 生成假评论""刷单测评"这类工具——害客户封店，你也要担责。</p>
+      </div>
+
+      <h4>资产 B · 多语言 Listing 生成器</h4>
+      <pre>输入：中文产品信息 + 产品图 + 目标站点（US / DE / JP / ...）
+处理：类目规则约束 + 品牌 voice + 本地化改写（不是直译）
+输出：标题 / 五点 / 描述 / Search Terms / A+ 文案，各站点独立优化</pre>
+      <p>关键点：亚马逊对 listing 有硬规则（关键词堆砌会降权），<strong>必须在 prompt 里内建约束</strong>。这正是你比"直接用 ChatGPT 的人"专业的地方，也是收费的理由。</p>
+    </section>
+
+    <section id="s9">
+      <h3><span class="num">09</span>破冰：免费送三份报告，换信任和案例</h3>
+      <div class="callout">
+        <span class="tag">直接照抄的话术</span>
+        <p>你好，我看到你在做 [某类目]。我做了个工具，能自动分析你主要竞品的几千条买家评论，找出买家最不满意的点和他们真正想要但没被满足的需求，还会给出你该怎么写卖点的建议。<br /><br />
+        我免费帮你跑一份你最主要竞品的，你看看有没有用，有用再说。</p>
+      </div>
+      <p>为什么转化率高：<strong>免费、具体、直接给价值、不要任何承诺。</strong></p>
+
+      <h4>客户在哪（都是中文社群）</h4>
+      <div class="tw">
+        <table>
+          <thead><tr><th>渠道</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>知无不言（跨境论坛）</td><td>亚马逊卖家最集中的中文社区，有需求板块</td></tr>
+            <tr><td>雨果网 / 亿邦动力</td><td>跨境资讯 + 服务商生态</td></tr>
+            <tr><td>小红书</td><td>跨境卖家极度活跃，发实操内容引流效果好</td></tr>
+            <tr><td>微信卖家群</td><td>深圳 / 广州 / 义乌跨境圈，进群后先输出价值再谈单</td></tr>
+            <tr><td>跨境展会</td><td>深圳跨博会等，AI 是当前最热关键词，当面聊转化最高</td></tr>
+            <tr><td>服务商直连</td><td>找代运营公司 / ERP 服务商谈白标：他们出客户，你出技术</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>交付即营销</strong>：每份报告最后一页放联系方式 + "想给自己的产品也做一份？"。免费报告本身要做得极其专业，它就是你最好的销售物料。</p>
+    </section>
+
+    <section id="s10">
+      <h3><span class="num">10</span>从接单到产品化订阅</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>阶段</th><th>模式</th><th>收入</th><th>时间投入</th></tr></thead>
+          <tbody>
+            <tr><td>破冰期</td><td>免费报告 / ¥299 单份</td><td>¥0–3000</td><td>高</td></tr>
+            <tr><td>服务期</td><td>帮客户做定制自动化</td><td>¥2000–10000 / 项目</td><td>高（按项目）</td></tr>
+            <tr><td>产品期</td><td>工具订阅（自助使用）</td><td>¥199–999 / 月 × N 客户</td><td>低（睡后收入）</td></tr>
+            <tr><td>白标期</td><td>给服务商供货</td><td>¥1万–10万 / 项目</td><td>中</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>建议的定价阶梯</h4>
+      <ul>
+        <li>免费版：1 个 ASIN 试用</li>
+        <li>单份报告：¥299 / $49</li>
+        <li><strong>包月：¥999（10 个 ASIN）—— 主推，现金流稳定</strong></li>
+        <li>客服机器人 / 定制项目：¥3000 起</li>
+      </ul>
+      <div class="callout">
+        <span class="tag">关键技巧</span>
+        <p>交付时必须给客户留<strong>可维护的自动化流程</strong>（用 n8n / Make 搭建）。客户能自己改，你的售后成本能降 80%。很多跨境卖家本来就在用 n8n，接受度极高。</p>
+      </div>
+    </section>
+
+    <section id="s11">
+      <h3><span class="num">11</span>90 天具体计划</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>周次</th><th>做什么</th><th>交付物</th></tr></thead>
+          <tbody>
+            <tr><td>1–2</td><td>选定 1 个细分 + 调研 50 个真实卖家痛点（混群、看论坛）</td><td>需求笔记</td></tr>
+            <tr><td>3–4</td><td>做竞品评论洞察 MVP（后端 pipeline + 前端界面）</td><td>可运行的工具</td></tr>
+            <tr><td>5</td><td>部署上线 + 自跑 5 个真实竞品，把报告质量打磨到"能拿出手"</td><td>在线 demo + 样板报告</td></tr>
+            <tr><td>6–7</td><td>免费送 3–5 份报告给目标卖家，收集反馈</td><td>2 个真实反馈案例</td></tr>
+            <tr><td>8</td><td>根据反馈迭代 + 上线 Listing 生成模块</td><td>打包产品</td></tr>
+            <tr><td>9–10</td><td>开始收费，目标：第一个付费客户</td><td>¥299–999 收入</td></tr>
+            <tr><td>11–12</td><td>谈 1 家代运营 / ERP 做白标合作；把流程模板化</td><td>月费客户 + 合作方</td></tr>
+            <tr><td>13</td><td>复盘，决定横向扩功能还是纵向提客单</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>90 天的目标不是赚多少钱，而是拿到 3 个真实付费客户 + 1 个合作方。</strong>有了这些，后面无论涨价、接大单，还是去国际平台做中文细分，你都有底气。</p>
+    </section>
+
+    <section id="s12">
+      <h3><span class="num">12</span>避坑清单</h3>
+      <ul>
+        <li><strong>别做"一键铺货""批量上架"</strong>：踩平台红线，客户封店就是你的责任。</li>
+        <li><strong>别碰刷单 / 测评 / 假评论</strong>：法律和商业双重风险。</li>
+        <li><strong>数据来源要透明</strong>：用 API 就别说"自研爬虫"，合同里写清数据责任。</li>
+        <li><strong>必须收预付款</strong>：至少 30–50%，跨境圈欠款案例极多。</li>
+        <li><strong>交付要带文档和录屏</strong>：否则售后会吃光你所有时间。</li>
+        <li><strong>别一上来做 SaaS 平台</strong>：先服务 10 个客户，你才知道该做什么产品。</li>
+        <li><strong>别做低价 AI 套壳</strong>：会立刻被更便宜的人卷死，护城河是"懂业务 + 能交付结果"。</li>
+      </ul>
+    </section>
+
+    <!-- ============ PART 3 ============ -->
+    <div class="part">
+      <span class="no">PART 03</span>
+      <h2>能力地图：Agent 开发到底要学什么</h2>
+    </div>
+
+    <section id="s13">
+      <h3><span class="num">13</span>七层能力图</h3>
+      <pre>L7  产品与领域知识          ← 决定你值多少钱
+L6  模型侧（选型 / 微调 / 推理）  ← 按需
+L5  工程化与可靠性          ← 能不能上线
+L4  评测与可观测            ← ★ 分水岭
+L3  上下文工程              ← ★ 核心竞争力
+L2  Agent 核心机制
+L1  LLM 应用基本功
+L0  编程底座（Python / 前端 / API）  ✅ 已有</pre>
+    </section>
+
+    <section id="s14">
+      <h3><span class="num">14</span>逐层拆解</h3>
+
+      <h4>L1 · LLM 应用基本功（1–2 周）</h4>
+      <div class="tw">
+        <table>
+          <thead><tr><th>技能</th><th>具体要求</th></tr></thead>
+          <tbody>
+            <tr><td>API 调用机制</td><td>token 计数、上下文窗口、采样参数（temperature / top_p）、流式输出</td></tr>
+            <tr><td>结构化输出</td><td>JSON Schema / Pydantic 约束输出——所有工业级 agent 的基础，比写 prompt 重要十倍</td></tr>
+            <tr><td>Function Calling</td><td>工具定义、并行工具调用、工具返回值格式设计</td></tr>
+            <tr><td>Embedding &amp; 检索</td><td>向量化、相似度、chunking 策略、rerank</td></tr>
+            <tr><td>Prompt 基础</td><td>少样本、思维链、角色设定（别在这里花太久）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="tag">认知</span>
+        <p>"会写 prompt"不值钱，"能用 schema 约束模型输出并保证解析成功率"才值钱。</p>
+      </div>
+
+      <h4>L2 · Agent 核心机制（2–3 周）</h4>
+      <p>这部分必须<strong>亲手实现一遍</strong>，别直接用框架跳过。</p>
+      <ul>
+        <li><strong>Agent Loop</strong>：ReAct 循环（思考 → 调工具 → 观察 → 再思考），终止条件怎么设</li>
+        <li><strong>工具设计</strong>：工具粒度、参数命名、错误信息怎么返回给模型（这块做差，agent 一定崩）</li>
+        <li><strong>状态管理</strong>：对话历史、任务状态、中间产物怎么存</li>
+        <li><strong>Memory</strong>：短期 context、长期向量库、结构化记忆</li>
+        <li><strong>规划</strong>：任务分解、planning、反思（reflection）</li>
+        <li><strong>Human-in-the-loop</strong>：中断、审批、恢复——商业项目必备</li>
+        <li><strong>错误处理</strong>：重试、降级、超时、死循环检测</li>
+      </ul>
+      <p><em>动手项目：不借助任何框架，纯 Python + API，写一个能查天气、能查数据库、能多轮对话的 agent。</em></p>
+
+      <h4>L3 · 上下文工程 ★（3–4 周，重中之重）</h4>
+      <p>核心问题不是"怎么写得更好"，而是"<strong>每一轮该往 context 里塞什么、塞多少、什么时候清掉</strong>"。</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>主题</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td>Context 组装</td><td>系统提示、工具定义、历史、检索结果、任务状态的预算分配</td></tr>
+            <tr><td>压缩与摘要</td><td>长对话滚动摘要、历史裁剪策略</td></tr>
+            <tr><td>检索式注入</td><td>按需拉取（just-in-time）vs 全量塞入</td></tr>
+            <tr><td>工具结果瘦身</td><td>工具返回几千行 JSON 会直接搞死模型，要截断 / 摘要 / 分页</td></tr>
+            <tr><td>KV / Prompt Cache 友好</td><td>稳定前缀、动态内容后置，直接影响成本与延迟（可省 50–90%）</td></tr>
+            <tr><td>状态外置</td><td>把状态放文件 / 数据库，context 里只留引用</td></tr>
+            <tr><td>子 agent 隔离</td><td>子 agent 在独立 context 干活，只把结论带回来</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>一句话：上下文工程做得好，agent 就稳、就便宜、就不胡说。</strong></p>
+
+      <h4>L4 · 评测与可观测 ★（2–3 周，分水岭）</h4>
+      <p>90% 的"agent 开发者"卡在这一步，所以你做出来就有溢价。</p>
+      <ul>
+        <li><strong>Evals</strong>：golden set（真实输入 + 期望输出）、LLM-as-judge、回归测试、A/B 对比</li>
+        <li><strong>离线 vs 在线评测</strong>：改 prompt 前后跑一遍，用数据说话，不靠感觉</li>
+        <li><strong>Tracing</strong>：每次运行的完整链路（每步输入输出、耗时、token、成本）</li>
+        <li><strong>工具</strong>：Langfuse（开源，推荐）/ LangSmith / Braintrust / Phoenix</li>
+        <li><strong>失败归因</strong>：是检索错了、工具设计错了，还是模型能力不够</li>
+        <li><strong>指标</strong>：任务成功率、平均轮数、单次成本、P95 延迟、人工介入率</li>
+      </ul>
+      <div class="callout">
+        <span class="tag">记住</span>
+        <p>客户问"你的 agent 靠谱吗"，你答"我在 200 条真实用例上成功率 92%，失败主要集中在 X 场景"——这就赢了。</p>
+      </div>
+
+      <h4>L5 · 工程化与可靠性（3–4 周）</h4>
+      <div class="tw">
+        <table>
+          <thead><tr><th>技能</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>异步与并发</td><td>asyncio、并发调模型 / 工具、限流</td></tr>
+            <tr><td>长任务 / Durable Execution</td><td>Temporal、Inngest，或自建任务队列 + 状态机</td></tr>
+            <tr><td>沙箱执行</td><td>E2B、Daytona、Docker——让 agent 跑代码必须隔离</td></tr>
+            <tr><td>浏览器自动化</td><td>Playwright、browser-use</td></tr>
+            <tr><td>权限与安全</td><td>工具白名单、危险操作审批、prompt injection 防御</td></tr>
+            <tr><td>部署</td><td>Docker、FastAPI 服务化、Serverless、监控告警</td></tr>
+            <tr><td>成本控制</td><td>模型分级（便宜模型做路由，贵模型做难任务）、缓存、限 token</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>L6 · 模型侧（按需，别一上来学）</h4>
+      <ul>
+        <li><strong>选型</strong>：什么任务用 GPT / Claude / Gemini / 国产模型 / 开源模型</li>
+        <li><strong>微调 vs RAG vs Prompt</strong> 的决策树（90% 场景不需要微调）</li>
+        <li>本地推理：vLLM / SGLang、量化（INT8 / FP8）、LoRA</li>
+        <li>蒸馏：用大模型产出数据训小模型（成本优化，后期做）</li>
+      </ul>
+
+      <h4>L7 · 产品与领域</h4>
+      <ul>
+        <li>客户要的是"结果"，不是"agent"</li>
+        <li>领域知识（比如跨境电商的广告逻辑、亚马逊规则）比框架知识值钱十倍</li>
+        <li>定价、交付、文档、售后——这才是生意</li>
+      </ul>
+    </section>
+
+    <section id="s15">
+      <h3><span class="num">15</span>技术栈速查（2026 现状）</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>类别</th><th>选择</th><th>建议</th></tr></thead>
+          <tbody>
+            <tr><td>语言</td><td>Python（主流）/ TypeScript</td><td>已有底座</td></tr>
+            <tr><td>Agent 框架</td><td>LangGraph、OpenAI Agents SDK、Claude Agent SDK、Pydantic AI、LlamaIndex、Mastra</td><td>只学 1 个，推荐 LangGraph；其余知道名字即可</td></tr>
+            <tr><td>多 agent</td><td>CrewAI、AutoGen、OpenAI Swarm</td><td>慎用。单 agent + 好工具覆盖 90% 场景</td></tr>
+            <tr><td>协议</td><td><strong>MCP（Model Context Protocol）</strong></td><td>★ 必学，已是事实标准，会写 MCP server 是硬技能</td></tr>
+            <tr><td>前端流式</td><td>Vercel AI SDK</td><td>发挥前端优势，做出好体验</td></tr>
+            <tr><td>低代码交付</td><td>n8n / Dify / Coze</td><td>★ 给客户交付时用，客户能自己维护，省 80% 售后</td></tr>
+            <tr><td>RAG</td><td>pgvector / Qdrant + rerank</td><td>别过度设计，Postgres 够用</td></tr>
+            <tr><td>观测</td><td>Langfuse（开源）、LangSmith、Braintrust</td><td>必装</td></tr>
+            <tr><td>沙箱</td><td>E2B、Daytona、Docker</td><td>跑代码必备</td></tr>
+            <tr><td>Durable</td><td>Temporal、Inngest</td><td>长任务必备</td></tr>
+            <tr><td>浏览器</td><td>Playwright、browser-use</td><td>电商场景刚需</td></tr>
+            <tr><td>语音</td><td>Whisper、Vapi / Retell</td><td>做语音客服再用</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s16">
+      <h3><span class="num">16</span>学习路径：每阶段必须产出一个能跑的东西</h3>
+      <p>核心原则：<strong>别看视频</strong>。每个阶段结束都要有一个可以演示的产物。</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>阶段</th><th>时长</th><th>学什么</th><th>交付物</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>2 周</td><td>LLM API + 结构化输出 + Function Calling</td><td>能稳定输出 JSON 的小工具</td></tr>
+            <tr><td>2</td><td>2 周</td><td>手写 agent loop（不用框架）</td><td>能多轮调工具的 agent</td></tr>
+            <tr><td>3</td><td>3 周</td><td>RAG + 上下文工程 + 工具设计</td><td>能回答私有知识库的 agent</td></tr>
+            <tr><td>4</td><td>2 周</td><td>Evals + Langfuse</td><td>50 条测试集 + 评测报告</td></tr>
+            <tr><td>5</td><td>3 周</td><td>LangGraph + 状态管理 + HITL + 持久化</td><td>带审批与断点续跑的生产版</td></tr>
+            <tr><td>6</td><td>2 周</td><td>MCP server + 沙箱</td><td>把你的工具封装成 MCP server</td></tr>
+            <tr><td>7</td><td>持续</td><td>长任务、多 agent、语音、成本优化</td><td>真实项目里按需学</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>总计约 3 个月到"能独立交付"。</strong>如果只做电商自动化，阶段 1–5 就够接单了。</p>
+    </section>
+
+    <section id="s17">
+      <h3><span class="num">17</span>结合电商场景的优先级</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>业务场景</th><th>需要的技能</th><th>不需要的</th></tr></thead>
+          <tbody>
+            <tr><td>客服 Agent（RAG + 多轮 + 转人工）</td><td>L1–L4 全套、工具调用、HITL</td><td>多 agent、微调</td></tr>
+            <tr><td>竞品评论分析（批处理 + 聚类）</td><td>结构化输出、批处理、成本控制</td><td>复杂 agent loop</td></tr>
+            <tr><td>Listing 生成（规则约束 + 多语言）</td><td>结构化输出、prompt 工程、评测（关键）</td><td>RAG、多 agent</td></tr>
+            <tr><td>广告诊断（数据 + 工具调用）</td><td>Function calling、数据分析、可视化</td><td>多 agent</td></tr>
+            <tr><td>全链路运营 Agent（后期）</td><td>L5 工程化 + 编排</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="tag">结论</span>
+        <p>前几个电商项目<strong>基本都不需要"多 agent 架构"</strong>。需要的是：① 结构化输出稳 ② 上下文控制好 ③ 有 evals ④ 前端体验好。把这四样做扎实，你就能收钱；去学 CrewAI 多 agent 编排反而是浪费。</p>
+      </div>
+    </section>
+
+    <section id="s18">
+      <h3><span class="num">18</span>必读资源</h3>
+      <ol>
+        <li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building Effective Agents</a>（Anthropic）——最该先读的一篇，讲清楚什么时候该用 agent、什么时候不该</li>
+        <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective Context Engineering for AI Agents</a>（Anthropic）——上下文工程权威文</li>
+        <li><a href="https://github.com/humanlayer/12-factor-agents" target="_blank" rel="noopener">12-Factor Agents</a>——工程化最佳实践，讲怎么把 agent 做成靠谱产品</li>
+        <li><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">MCP 官方文档</a>——协议规范 + 写 server 的教程</li>
+        <li><a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener">Chip Huyen《AI Engineering》</a>——系统性打底</li>
+        <li><a href="https://langchain-ai.github.io/langgraph/" target="_blank" rel="noopener">LangGraph 文档</a> 或 OpenAI Agents SDK——框架选一个读透</li>
+        <li><a href="https://langfuse.com/docs" target="_blank" rel="noopener">Langfuse 文档</a>——观测与评测上手</li>
+      </ol>
+      <p>中文学习路线可参考（内容质量参差，当索引看）：<a href="https://github.com/EldonZhao/ai-agent-startup" target="_blank" rel="noopener">ai-agent-startup</a>、<a href="https://github.com/XingJi-love/ai-agents-from-zero" target="_blank" rel="noopener">ai-agents-from-zero</a>。</p>
+    </section>
+
+    <section id="s19">
+      <h3><span class="num">19</span>新手最常踩的七个坑</h3>
+      <div class="steps">
+        <div class="step"><div class="idx">1</div><div><h5>一上来学五个框架</h5><p>只学 1 个，先手写一遍 loop。</p></div></div>
+        <div class="step"><div class="idx">2</div><div><h5>不做 evals，靠感觉调 prompt</h5><p>这是业余和专业的分界线。</p></div></div>
+        <div class="step"><div class="idx">3</div><div><h5>一上来搞多 agent</h5><p>90% 场景单 agent + 好工具足够，多 agent 是复杂度陷阱。</p></div></div>
+        <div class="step"><div class="idx">4</div><div><h5>把整个数据库塞进 context</h5><p>上下文爆炸，成本和延迟失控。</p></div></div>
+        <div class="step"><div class="idx">5</div><div><h5>工具返回巨型 JSON</h5><p>模型直接晕，必须截断 / 摘要。</p></div></div>
+        <div class="step"><div class="idx">6</div><div><h5>不处理死循环</h5><p>一定要设最大轮数、超时、重复检测。</p></div></div>
+        <div class="step"><div class="idx">7</div><div><h5>忽略成本</h5><p>每次调用 ¥5 和 ¥0.05 的区别，决定你的产品能不能活。</p></div></div>
+      </div>
+    </section>
+
+    <!-- ============ PART 4 ============ -->
+    <div class="part">
+      <span class="no">PART 04</span>
+      <h2>行动清单</h2>
+    </div>
+
+    <section id="s20">
+      <h3><span class="num">20</span>从今天开始</h3>
+      <h4>今天（2 小时）</h4>
+      <ul>
+        <li>注册 <a href="https://remotejobscn.com" target="_blank" rel="noopener">RemoteJobsCN</a> 与 <a href="https://eleduck.com" target="_blank" rel="noopener">电鸭社区</a>，用"中国友好"筛一遍 AI / 开发岗，建立真实薪资与需求感</li>
+        <li>把 GitHub Profile 用 AI 生成一版英文简介，README 加一行 <code>Available for remote contract work (Chinese / English)</code></li>
+      </ul>
+      <h4>本周（2–3 天）</h4>
+      <ul>
+        <li>进 3 个跨境电商社群（知无不言 / 小红书 / 卖家微信群），只观察，记录 20 条真实抱怨</li>
+        <li>确定你的第一个细分：竞品评论洞察 <em>或</em> 多语言 Listing 生成，二选一</li>
+      </ul>
+      <h4>本月</h4>
+      <ul>
+        <li>用 FastAPI + Next.js 搭出 MVP，跑通 1 个真实竞品</li>
+        <li>产出 3 份专家级样板报告</li>
+        <li>免费送出 5 份，换 2 个真实反馈</li>
+      </ul>
+
+      <div class="callout">
+        <span class="tag">一句话总结</span>
+        <p><strong>L1–L2 决定你会不会做，L3–L4 决定你做得好不好，L5 决定你能不能交付，L7 决定你能收多少钱。</strong><br />
+        最划算的投入顺序：结构化输出 → 手写 agent loop → 上下文工程 → Evals → LangGraph → MCP。其余用到再学。</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>本文档基于 2026 年的平台生态整理。平台规则、可用国家、费率与抽成变动频繁，投入时间前请以官方页面为准。</p>
+      <p>标注的链接为公开可访问的第三方站点，内容与可用性由对应方负责。</p>
+    </footer>
+
+  </main>
+</div>
+
+<div class="controls">
+  <button id="theme" title="切换深浅色" aria-label="切换深浅色">◐</button>
+  <button id="print" title="打印 / 另存为 PDF" aria-label="打印">⎙</button>
+  <button id="top" class="up" title="回到顶部" aria-label="回到顶部">↑</button>
+</div>
+
+<script>
+(function () {
+  var bar = document.getElementById('bar');
+  var topBtn = document.getElementById('top');
+  var themeBtn = document.getElementById('theme');
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function (a) {
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    bar.style.width = p.toFixed(2) + '%';
+    if (h.scrollTop > 600) { topBtn.classList.add('show'); }
+    else { topBtn.classList.remove('show'); }
+    spy();
+  }
+
+  var ticking = false;
+  function spy() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var y = window.scrollY + 120;
+      var current = sections[0];
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= y) { current = sections[i]; }
+      }
+      links.forEach(function (a) {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current.id);
+      });
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  topBtn.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem('guide-theme'); } catch (e) {}
+  if (saved) { document.documentElement.setAttribute('data-theme', saved); }
+  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+  var printBtn = document.getElementById('print');
+  if (printBtn) { printBtn.addEventListener('click', function () { window.print(); }); }
+
+  themeBtn.addEventListener('click', function () {
+    var cur = document.documentElement.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('guide-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

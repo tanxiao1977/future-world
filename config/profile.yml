@@ -1,0 +1,120 @@
+# 输出与打分参数
+
+# 进入当日 digest 的条数
+# 实测依据：候选池已从 128 涨到 395 条，且每次有 60+ 条被多样性上限挡下，
+# 瓶颈已从"候选不够"变成"输出容量不足"。
+top_n: 25
+
+# 报告结构配额（三项之和应等于 top_n）
+must_see: 3
+glance: 10
+ideas: 3
+
+# 低于该分数的条目直接丢弃（不进入 digest）
+min_score: 0.18
+
+# 新鲜度衰减窗口（小时）：age >= 该值时新鲜度得 0
+freshness_window_hours: 48
+
+# 分源新鲜度窗口：论文有投稿周期，统一按 48h 会系统性压低 arXiv 的分数
+freshness_window_hours_by_source:
+  arxiv: 96
+  # 厂商公告不是新闻，时效半衰期长得多：OpenAI 一周只发几条，
+  # 按 48h 窗口算分会让 3 天前的公告直接归零、永远进不了榜单。
+  anthropic: 336
+  openai: 336
+  deepmind: 480
+  # 中文源更新频繁，窗口略放宽以便覆盖隔夜内容
+  kr36: 72
+  leiphone: 72
+  qbitai: 120
+  # 商业媒体：TechCrunch/The Information 更新快，SaaStr/Trends.vc 偏周更
+  techcrunch: 48
+  theinformation: 72
+  theneuron: 48
+  lenny: 336
+  saastr: 336
+  trendsvc: 720
+  # 工程媒体：InfoQ 英文站发布节奏偏周更，窗口放宽以免条目全被归零
+  infoq_cn: 96
+  infoq_en: 168
+  devto: 96
+
+# 关键词满分基准：主题簇权重之和达到该值即得 1.0（绝对化打分，避免批内相对化）
+keyword_full_scale: 2.5
+
+# 重复检测回看窗口（天）：条目在最近 N 天内出现过即标记 is_new=false
+# 把"报告不重复昨天"从口号变成可验证规则——模型对历史报告的回忆并不可靠，采集层的判断才可靠。
+repeat_lookback_days: 7
+
+# 多样性上限：防止单一来源/单一组织霸榜（实测 GitHub 曾有 12/15 是同一类小仓库）
+diversity:
+  # 8 会让 arXiv 独占 8/15（实测），中文源与厂商源即使分数够也挤不进来。
+  # 5 保留 10 个席位给其他来源，"每日简报"本就该是混合阵容而非单一来源榜。
+  max_per_source: 5
+  max_per_owner: 1
+  # 分源覆盖：社区/UGC 源的条目同质化程度高（实测 dev.to 单日 5 条里 4 条都是
+  # "agent + 记忆"，其中两条实质是同一作者讲同一个项目），不该与研究类源占同样多席位。
+  # 社区 UGC 平台条目同质化程度高（实测 dev.to 单日 5 条里 4 条同主题），
+  # 不该与研究类源占同样多席位。掘金同为开发者社区，适用同一策略。
+  per_source_override:
+    devto: 2
+    juejin: 2
+
+# 打分权重（四者之和应为 1.0）
+weights:
+  source: 0.35
+  freshness: 0.20
+  keyword: 0.25
+  heat: 0.20
+
+# 事件簇加成：每多一家的报道 +step，上限 cap
+cluster_bonus:
+  step: 0.05
+  cap: 0.15
+
+# 去重：标题 bigram Dice 相似度阈值
+dedupe:
+  title_similarity: 0.85
+
+# ── M4 自学习参数 ─────────────────────────────────────────
+learning:
+  # L3 自监督：条目在报告后 N 天内的热度增长达到阈值即记为"命中"
+  hit_window_days: 3
+  hit_growth_threshold:
+    github: 0.15    # star 数增长 15%
+    hn: 0.20        # points 增长 20%
+
+  # 数据充足性门槛：不够就跳过对应能力，并在报告里说明还差多少
+  min_days_for_hitrate: 2
+  min_days_for_weight_adjust: 4
+  min_days_for_trend: 7
+  # 样本门槛刻意定得保守。实测教训：修复"无数据条目被计为 miss"的 bug 后，
+  # 可评估样本从 65 骤降到 12（github 6 / hn 4 / 掘金 2）——
+  # 用 6 个样本去判断一个源的表现差异是噪声驱动，**宁可不调也不要调错**。
+  min_items_for_weight_adjust: 20
+  min_items_per_source: 5      # 单源评估条目少于此数不参与调权（样本太小）
+  # 调权节奏：命中率可以每天更新，但权重只在距上次调整满 N 天时移动。
+  # 这样脚本可以安全地每天跑（比如挂在每日采集后面），而调参仍是周更。
+  min_days_between_adjust: 7
+
+  # 权重调整：单周最大变化幅度与上下限（防止一次调参把配置带偏）
+  weight_adjust:
+    max_step: 0.15
+    min: 0.40
+    max: 2.00
+    # 命中率高于/低于整体基线多少倍才触发调整（留出死区，避免噪声驱动的抖动）
+    upper_ratio: 1.20
+    lower_ratio: 0.80
+
+  # L2 显式反馈：报告顶部 `score: N /5` 的采集与使用门槛
+  min_rated_days_for_report: 3
+
+paths:
+  raw: data/raw
+  items: data/items.jsonl
+  digest: data/digest
+  # 当日候选池：多次采集的累积结果（digest 由它生成）
+  pool: data/pool
+  kb: kb
+  reports: reports

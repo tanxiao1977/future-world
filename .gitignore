@@ -1,0 +1,27 @@
+# 密钥文件（勿提交）
+.env
+.env.*
+!.env.example
+
+# 临时目录与调试产物
+tmp/
+.tmp/
+*.log
+.DS_Store
+
+# 运行时生成的数据与产物（保留目录占位文件）
+data/items.jsonl
+data/digest/*
+!data/digest/.gitkeep
+data/pool/*
+!data/pool/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
+state/
+reports/*
+!reports/.gitkeep
+kb/entities.jsonl
+kb/index.json
+kb/negative.md
+kb/notes/*
+!kb/notes/.gitkeep
